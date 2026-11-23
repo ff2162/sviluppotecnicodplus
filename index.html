@@ -528,7 +528,7 @@
 
     // AT non fa piu' parte del menu: si richiama con pressione lunga del tasto A
     const menuKeys = ['LS', 'QR', 'DM', 'VM', 'VR', 'SR', 'SO', 'CA', 'FC', 'AP', 'LF', 'LM', 'ST', 'SW', 'RS'];
-    const maxVals = { LS: 3, QR: 2, DM: 1, VM: 4, VR: 1, SR: 3, SO: 4, CA: 4, FC: 1, AP: 1, LF: 3, LM: 3, ST: 2, SW: 1, RS: 1 };
+    const maxVals = { LS: 3, QR: 2, DM: 1, VM: 4, VR: 1, SR: 1, SO: 4, CA: 4, FC: 1, AP: 1, LF: 3, LM: 3, ST: 2, SW: 1, RS: 1 };
     const langCodes = ["IT", "EN", "ES", "FR"];
 
     let config = { LS: 0, QR: 0, DM: 0, AT: 0, VM: 2, VR: 1, SR: 1, SO: 1, CA: 0, FC: 0, AP: 1, LF: 3, LM: 3, ST: 1, SW: 0, RS: 0 };
@@ -549,8 +549,8 @@
                 DM: ["Motor Direction", "00: SX Left | 01: DX Right. In Auto-Learning usa 'A' per invertire."],
                 AT: ["Remote Learning", "Premi B per scegliere: 00 cancella tutti i codici | 01 apertura totale | 02 apertura pedonale | 09 cancella un codice. A per confermare."],
                 VM: ["Velocità motore", "00: 10 m/min | 01: 12 m/min | 02: 14 m/min | 03: 16,5 m/min | 04: 19 m/min"],
-                VR: ["Velocità rallentamento", "00: 50% di VM | 01: 75% di VM"],
-                SR: ["Slowdown space", "Deceleration Zone, 00: 4% | 01: 6% | 02: 8% | 03: 10%"],
+                VR: ["Velocità rallentamento", "00: bassa velocità (50% di VM) | 01: alta velocità (75% di VM)"],
+                SR: ["Spazio di rallentamento", "00: spazio breve (4%) | 01: spazio lungo (10%)"],
                 SO: ["Obstacle Sensitivity", "00: Off | 01-03: Intermediates | 04: Maximum"],
                 CA: ["Auto Close", "Automatic Close, 00: Off | 01: 3s | 02: 7s | 03: 10s | 04: 15s"],
                 FC: ["Condo Mode", "Condominium Mode, NO: Deactivated | SI: Activated"],
@@ -573,8 +573,8 @@
                 DM: ["Motor Direction", "00: SX Left | 01: DX Right. In Auto-Learning use 'A' to invert."],
                 AT: ["Remote Learning", "Press B to choose: 00 erase all codes | 01 full opening | 02 pedestrian opening | 09 erase one code. A to confirm."],
                 VM: ["Motor Speed", "00: 10 m/min | 01: 12 m/min | 02: 14 m/min | 03: 16.5 m/min | 04: 19 m/min"],
-                VR: ["Slow Speed", "00: 50% of VM | 01: 75% of VM"],
-                SR: ["Slowdown space", "Deceleration Zone, 00: 4% | 01: 6% | 02: 8% | 03: 10%"],
+                VR: ["Slow Speed", "00: low speed (50% of VM) | 01: high speed (75% of VM)"],
+                SR: ["Slowdown space", "00: short space (4%) | 01: long space (10%)"],
                 SO: ["Obstacle Sensitivity", "00: Off | 01-03: Intermediates | 04: Maximum"],
                 CA: ["Auto Close", "Automatic Close, 00: Off | 01: 3s | 02: 7s | 03: 10s | 04: 15s"],
                 FC: ["Condo Mode", "Condominium Mode, NO: Deactivated | SI: Activated"],
@@ -999,7 +999,8 @@ function stopDangerMarquee() {
     // --- MODELLO FISICO: cancello da 4 m, velocita' reali del motore ---
     const GATE_LENGTH_M = 4.0;                    // corsa del cancello simulato (m)
     const VM_MPM = [10, 12, 14, 16.5, 19];        // VM 00-04 in m/min (media 14, min 10, max 19)
-    const VR_PCT = [0.50, 0.75];                  // VR 00: 50% di VM | 01: 75% di VM
+    const VR_PCT = [0.50, 0.75];                  // VR 00: bassa velocita' 50% di VM | 01: alta velocita' 75% di VM
+    const SR_PCT = [0.04, 0.10];                  // SR 00: spazio breve 4% | 01: spazio lungo 10% della corsa
     const AP_SEC = [4, 6];                        // AP 00: 4 s | 01: 6 s di apertura pedonale
     function vmSpeed() { return VM_MPM[config.VM] / 60; }                 // m/s nominale
     function vrSpeed() { return vmSpeed() * VR_PCT[config.VR]; }          // m/s rallentamento
@@ -1047,7 +1048,7 @@ function stopDangerMarquee() {
             else {
                 const target = isPedestrian ? pedTarget() : 1.0;
                 if (gateLength > 0) { slowActive = (gateState === "OPENING" && leafPos > target * 0.85) || (gateState === "CLOSING" && leafPos < 0.15); } 
-                else { const srP = [0.04, 0.06, 0.08, 0.10][config.SR]; slowActive = (gateState === "OPENING" && leafPos > target - srP) || (gateState === "CLOSING" && leafPos < srP); }
+                else { const srP = SR_PCT[config.SR]; slowActive = (gateState === "OPENING" && leafPos > target - srP) || (gateState === "CLOSING" && leafPos < srP); }
                 
                 let physSpeed = slowActive ? vrSpeed() : vmSpeed();
                 if (isReducedSpeed && gateState === "OPENING") physSpeed = vrSpeed();
