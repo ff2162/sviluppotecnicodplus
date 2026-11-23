@@ -998,11 +998,18 @@ function stopDangerMarquee() {
 
     // --- MODELLO FISICO: cancello da 4 m, velocita' reali del motore ---
     const GATE_LENGTH_M = 4.0;                    // corsa del cancello simulato (m)
-    const VM_MPM = [10, 12, 14, 16.5, 19];        // VM 00-04 in m/min (media 14, min 10, max 19)
+    // VM 00-04 in m/min, per modello (QR). SD: valori rilevati sul campo.
+    // AZ e FF: valori provvisori, in attesa di misura.
+    const VM_MPM_BY_QR = {
+        0: [10, 12, 14, 16.5, 19],                 // AZ (400 kg) - provvisori
+        1: [10, 12, 14, 16.5, 19],                 // FF (600 kg) - provvisori
+        2: [10.1, 11.6, 14.7, 15.7, 18.5]          // SD (1000 kg) - rilevati sul campo
+    };
+    function vmTable() { return VM_MPM_BY_QR[config.QR] || VM_MPM_BY_QR[0]; }
     const VR_PCT = [0.50, 0.75];                  // VR 00: bassa velocita' 50% di VM | 01: alta velocita' 75% di VM
     const SR_PCT = [0.04, 0.10];                  // SR 00: spazio breve 4% | 01: spazio lungo 10% della corsa
     const AP_SEC = [4, 6];                        // AP 00: 4 s | 01: 6 s di apertura pedonale
-    function vmSpeed() { return VM_MPM[config.VM] / 60; }                 // m/s nominale
+    function vmSpeed() { return vmTable()[config.VM] / 60; }                 // m/s nominale
     function vrSpeed() { return vmSpeed() * VR_PCT[config.VR]; }          // m/s rallentamento
     function pedTarget() { return Math.min(1, AP_SEC[config.AP] * vmSpeed() / GATE_LENGTH_M); } // frazione di corsa
 
